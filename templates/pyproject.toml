@@ -1,0 +1,83 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Telegram AI Bot — pyproject.toml
+# ═══════════════════════════════════════════════════════════════════════════════
+
+[project]
+name = "telegram-ai-bot"
+version = "0.1.0"
+description = "Production-grade Telegram bot powered by LLMs with aiogram 3.x"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Engineering", email = "bot@internal.local" }]
+dependencies = [
+    "aiogram>=3.15,<4.0",
+    "dishka>=1.4,<2.0",
+    "sqlalchemy[asyncio]>=2.0,<3.0",
+    "asyncpg>=0.30,<1.0",
+    "redis[hiredis]>=5.0,<6.0",
+    "pydantic-settings>=2.7,<3.0",
+    "structlog>=24.4,<25.0",
+    "httpx>=0.28,<1.0",
+    "openai>=1.60,<2.0",
+    "anthropic>=0.42,<1.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9,<1.0",
+    "mypy>=1.14,<2.0",
+    "pytest>=8.3,<9.0",
+    "pytest-asyncio>=0.25,<1.0",
+    "pytest-cov>=6.0,<7.0",
+    "aiosqlite>=0.21,<1.0",
+]
+redis = ["redis[hiredis]>=5.0,<6.0"]
+postgres = ["asyncpg>=0.30,<1.0"]
+llm = ["openai>=1.60,<2.0", "anthropic>=0.42,<1.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.backends"
+
+# ── Tool configurations ────────────────────────────────────────────────────────
+
+[tool.ruff]
+target-version = "py311"
+line-length = 99
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "TCH",  # flake8-type-checking
+    "RUF",  # ruff-specific
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["aiogram.*", "dishka.*", "structlog.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --tb=short -q"
+filterwarnings = ["error"]
